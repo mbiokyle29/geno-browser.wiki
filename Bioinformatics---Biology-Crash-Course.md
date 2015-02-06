@@ -192,5 +192,31 @@ To tie all of this together, we have our reference track, and our gene annotatio
 ## ChIP Seq
 This is a bonus section. The point of this is to show another awesome way that DNA sequencing results can be used to tell us really interesting things! I need to briefly talk about immunology first. Your body produces trillions of antibodies. Antibodies are special proteins that bind to things. That might sound simple, but the cool part is that they show specific binding. Your body is able to produce an antibody that specifically binds to any know matter on this earth (*more or less*). Biologists have really taken advantage of this, and have developed many ways to use antibodies as tools. The basic idea is that you have a vial full of millions of different proteins. You want to know if any protein X is in said vial. You also have an antibody that you know specifically binds to protein X. You also know that if this binding happens in a vial, the antibody+protein X **separates** out of the rest of the stuff. Think back to general chemistry and precipitation. This is basically the same thing.
 
-So we have this cool way of separating out specific proteins from a bunch of other junk. The final necessary point is: many really interesting proteins can attach to DNA. Many of them attach at specific and relevant points in the genome. We want to know where these proteins bind, and what about the DNA at those points makes the binding happen. So we break out our antibody, and separate out our protein. But remeber, the protein is bound to DNA now, so we get DNA (*we break up the DNA into tiny pieces so this works well*).
+So we have this cool way of separating out specific proteins from a bunch of other junk. The final necessary point is: many really interesting proteins can attach to DNA. Many of them attach at specific and relevant points in the genome. We want to know where these proteins bind, and what about the DNA at those points makes the binding happen. So we break out our antibody, and separate out our protein. But remember, the protein is bound to DNA now, so we get DNA (*we break up the DNA into tiny pieces so this works well*).
 
+![](http://ccg.vital-it.ch/chipseq/doc/ChIP-Seq_Workflow.medium.gif)
+
+This might make a bit more sense. We don't actually see the antibodies here, but step **2** is immunoprecipitation, which is what I was talking about with the antibodies. The point is that we can sequence all these short reads that were bound to the protein, and figure out what kinds of DNA sequences that the protein likes to bind too. We visualize this data in the same way, using wig files to show peaks (sections with a high depth or score) where we have lots of reads aligning too. This is probably the coolest example I have.
+
+## Wrap up
+
+I want to talk about one more file format that is super important in all of this. If you remember our sequencing reads were in FASTQ format (the four lines per read one with goofy quality scores). Fastq files store our UNALIGNED reads. They contain no information about where that read aligned too (*remember we used our short read alignment program to find where the read matched the reference*). Our last important file format is the SAM/BAM format. SAM stands for **S**equence **A**lignment **M**ap and BAM stands for **B**inary SAM (It is just a compressed form of SAM).
+
+Here is what a SAM file looks like:
+````
+# example.sam
+@HD     VN:1.0    SO:unsorted
+@SQ     SN:KM034562v1    LN:1002312
+@RG	ID:UM0098:1	PL:ILLUMINA	PU:HWUSI-EAS1707-615LHAAXX-L001	LB:80	DT:2010-05-05T20:00:00-0400	SM:SD37743	CN:UMCORE
+@RG	ID:UM0098:2	PL:ILLUMINA	PU:HWUSI-EAS1707-615LHAAXX-L002	LB:80	DT:2010-05-05T20:00:00-0400	SM:SD37743	CN:UMCORE
+@PG	ID:bwa	VN:0.5.4
+1:497:R:-272+13M17D24M	113	1	497	37	37M	15	100338662	0	CGGGTCTGACCTGAGGAGAACTGTGCTCCGCCTTCAG	0;==-==9;>>>>>=>>>>>>>>>>>=>>>>>>>>>>	XT:A:U	NM:i:0	SM:i:37	AM:i:0	X0:i:1	X1:i:0	XM:i:0	XO:i:0	XG:i:0	MD:Z:37
+19:20389:F:275+18M2D19M	99	1	17644	0	37M	=	17919	314	TATGACTGCTAATAATACCTACACATGTTAGAACCAT	>>>>>>>>>>>>>>>>>>>><<>>><<>>4::>>:<9	RG:Z:UM0098:1	XT:A:R	NM:i:0	SM:i:0	AM:i:0	X0:i:4	X1:i:0	XM:i:0	XO:i:0	XG:i:0	MD:Z:37
+19:20389:F:275+18M2D19M	147	1	17919	0	18M2D19M	=	17644	-314	GTAGTACCAACTGTAAGTCCTTATCTTCATACTTTGT	;44999;499<8<8<<<8<<><<<<><7<;<<<>><<	XT:A:R	NM:i:2	SM:i:0	AM:i:0	X0:i:4	X1:i:0	XM:i:0	XO:i:1	XG:i:2	MD:Z:18^CA19
+9:21597+10M2I25M:R:-209	83	1	21678	0	8M2I27M	=	21469	-244	CACCACATCACATATACCAAGCCTGGCTGTGTCTTCT	<;9<<5><<<<><<<>><<><>><9>><>>>9>>><>	XT:A:R	NM:i:2	SM:i:0	AM:i:0	X0:i:5	X1:i:0	XM:i:0	XO:i:1	XG:i:2	MD:Z:35
+````
+Pretty ugly huh... Well let's just try and get a sense of what is going on. As usual we have our header with all sorts of information about the file. Where it came from, what program was used to align it, what genome it was aligned to. All of these lines start with an @ and there is a whole bunch of junk you can have there.
+
+The last lines are the actual alignments. There is one line per read and lines consist of **TAB** separated fields. A lot of bioinformatics files are **TAB** separated, which is something to consider on the whole tabs and spaces debate. Regardless of your opinions, many formats and programs in bioinformatics view tabs as a thing, and will likely break if they encounter a bunch of spaces instead of an actual *\t* character. We see some stuff here that we should remember like the sequence and the quality scores. The first field will often have a goofy name in it, which is the name of the sequencing machine that was used along with info about the sequencing of this specific read. There is a whole lot of other confusing stuff on here but I would say don't worry too much about it.
+
+That is about all that I have at this point. Please add comments,questions etc! I am happy to add more and make changes.
