@@ -78,8 +78,8 @@ We now have in our digital possession 50 thousand some 50bp sequences. All we re
 **DIGRESSION**
 
 Organism A's reference genome will be stored in a FASTA file. The FASTA file is one of the simplest kinds of bioinformatics files. It has two parts.
-1 An identifier line
-2 The actual sequence
++ 1 An identifier line
++ 2 The actual sequence
 ````
 > Organism A Reference Genome
 AACTACACGACGTTGGGGGGGATCGAC...
@@ -87,7 +87,7 @@ ATAGCATGGATCGATCGATGCATGCTA...
 ````
 Some times the entire sequence will be stored in a single line (so there are two lines in the whole file) or will be split with 30 some bases per line. I am in the one line camp, but it doesn't really matter! Our genome browser will need to display fasta files, but there are not really things of interest! All of the interesting stuff will stack on top of the fasta *track* (*track* is UCSC terminology). No matter how interesting some data maybe, if you don’t have a reference for it, it's meaningless.
 
- ** END OF DIGRESSION **
+**END OF DIGRESSION**
 
  We take all of our reads, the reference genome for organism A, and a nifty program called a short read aligner, and **TADA** we now have aligned reads! The short read aligner took each one of the short reads, and figured out where in the genome that read came from:
 ````
