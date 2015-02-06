@@ -59,6 +59,7 @@ ACT TTT GTG CGC ---> ACU UUU GUG CGC ---> X G H P
 
 ## Now it gets interesting
 This little chain of events is the basis of biology and a bunch of other *-ologies*. It actually has a name!
+
 **THE CENTRAL DOGMA OF BIOLOGY**
 
 For  along time this was the status quo if you will. No one believed that anything else ever happened. Well as always with biology, more edge cases! 
@@ -75,14 +76,18 @@ Now we have **NGS**. With **NGS** we get much shorter reads, usually 50bp to 100
 We now have in our digital possession 50 thousand some 50bp sequences. All we really know about them is that they came from organism A. We don't know where in the genome these reads came from or anything else about them really. Lucky for us, some other people have already sequenced the entire genome of organism A.
 
 **DIGRESSION**
-    Organism A's reference genome will be stored in a FASTA file. The FASTA file is one of the simplest kinds of bioinformatics files. It has two parts.
-    1 An identifier line
-    2 The actual sequence
-    ````
-     > Organism A Reference Genome
-     AACTACACGACGTTGGGGGGGATCGAC......
-     ````
- 
+
+Organism A's reference genome will be stored in a FASTA file. The FASTA file is one of the simplest kinds of bioinformatics files. It has two parts.
+1 An identifier line
+2 The actual sequence
+````
+> Organism A Reference Genome
+AACTACACGACGTTGGGGGGGATCGAC...
+ATAGCATGGATCGATCGATGCATGCTA...
+````
+Some times the entire sequence will be stored in a single line (so there are two lines in the whole file) or will be split with 30 some bases per line. I am in the one line camp, but it doesn't really matter! Our genome browser will need to display fasta files, but there are not really things of interest! All of the interesting stuff will stack on top of the fasta *track* (*track* is UCSC terminology). No matter how interesting some data maybe, if you don’t have a reference for it, it's meaningless.
+
+ ** END OF DIGRESSION **
 
  We take all of our reads, the reference genome for organism A, and a nifty program called a short read aligner, and **TADA** we now have aligned reads! The short read aligner took each one of the short reads, and figured out where in the genome that read came from:
 ````
@@ -97,5 +102,41 @@ The N base is not actually a base, but a made up one that says "We don't know it
 
 One very important piece of information that we can get from just plain old DNA sequencing (*still NGS here*) is **SNPs**. SNPs (or *single nucleotide polymorphisms*) are a fairly common form of DNA mutations. Consider base number 1000 of the human chromosome 1. 99% of people sequenced have a T at that position. But upon sequencing Jim's DNA we find that he has an G (When I say has a T or has an A I mean has an A-T or G-C). Jim has a SNP! Short read aligners are smart enough to detect these, and other forms of mutations in the DNA. So we can sequence DNA using NGS techniques, and from that we can detect mutations! Mutations lead to new and exciting things and are the basis of evolution! So yes we want to know!
 
-**As a rather large digression**
-     SNPs represent our first example of something we might want to **VISUALIZE**! 
+**DIGRESSION**
+
+ SNPs represent our first example of something we might want to **VISUALIZE**! SNP information can be *pulled out* of aligned reads and formatted into a .vcf file, short for variant call format. I won't throw this one at you cause it is pretty complex. But it will be something we will want to support.
+
+So we have our reference track, we want to overlay the vcf information as another track and show the mutation that is happening in the DNA! Cool!
+
+**END OF DIGRESSION**
+
+I hope I am getting the idea across about fasta tracks and interesting data tracks. It is going to get pretty complicated now so hold on!
+
+## ChIP Seq and RNA Seq
+These two guys are the bleeding edge of sequencing methods, and provide us with some really cool stuff to look at. I will start with RNA seq because it is a bit more simple. If you remember way back to the first section, messenger RNA is what actually makes proteins get made. We are always interested in what proteins are being made. But proteins are really hard to measure. The next best thing is to measure the amount of messenger RNA present that codes for a given protein. This is actually the best indicator of what a cell is trying to do at any given time. We know we can sequence DNA (I know I haven't really said how) and we also know that some viruses can convert RNA back into DNA. Some smart person hijacked a virus, and used it to convert all the messenger RNA in a cell back into DNA. Sweet sweet sequence-able DNA! This is the basis for RNA seq!
+
+So the end product is the same (50,000 short reads) the information we can get from the data is much much much more interesting!
+
+**DIGRESSION**
+
+I have talked alot about reads! and they are super duper important. Reads will almost always come to us in the form of .fastq files. These are like fasta files, but contain quality information for each base in the read. The quality information is generated by the sequencing machine, and is a measure of how sure the machine was that the A in position 10 was actually an A. Here is an example of a read in fastq format:
+
+```` 
+@INFORMATION ABOUT THIS READ                                     # this is info, like the > line
+GATTTGGGGTTCAAAGCAGTATCGATCAAATAGTAAATCCATTTGTTCAACTCACAGTTT     # this is the sequence
++                                                                # this is the dumbest line ever!
+!''*((((***+))%%%++)(%%%%).1***-+*''))**55CCF>>>>>>CCCCCCC65     # this is the quality info
+```` 
+
+That weird line at the bottom is the quality scores. There is one for each base in the read.
+These are all the possible values, with ! being the lowest quality (probably wrong) and ~ being the best
+
+````
+!"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+````
+
+Knowing how and why the quality scores are what they are is not in the scope of this. Last thing about fastq files, they can be HUGE! I am talking 50GB per file. Remember we get 50,000 reads and we need four lines per read
+
+**END OF DIGRESSION**
+
+Back to RNA seq! We just finished aligning all of our reads. Remember we sequenced RNA (sort of) so all we should have gotten was sections of coding DNA. Let's think about one gene, Gene A. We know where gene A is in the genome, we would expect that if the cell was making a lot of protein A (from Gene A), there would be a lot of Gene A Messenger RNA around (because of biology). Following this logic, we would expect to have sequenced a lot of these Gene A Messenger RNAs. Since we aligned all of our reads, we can do a simple count of how many of our reads aligned to the coding section of Gene A. We just got a pretty accurate measure of how much of a specific protein a cell was making! Since we want to look at all of it, we generate a depth score for every position in the genome. We can visualize that and see huge peaks perfectly lined up with coding sections and it's super cool. 
