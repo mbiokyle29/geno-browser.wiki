@@ -140,3 +140,57 @@ Knowing how and why the quality scores are what they are is not in the scope of 
 **END OF DIGRESSION**
 
 Back to RNA seq! We just finished aligning all of our reads. Remember we sequenced RNA (sort of) so all we should have gotten was sections of coding DNA. Let's think about one gene, Gene A. We know where gene A is in the genome, we would expect that if the cell was making a lot of protein A (from Gene A), there would be a lot of Gene A Messenger RNA around (because of biology). Following this logic, we would expect to have sequenced a lot of these Gene A Messenger RNAs. Since we aligned all of our reads, we can do a simple count of how many of our reads aligned to the coding section of Gene A. We just got a pretty accurate measure of how much of a specific protein a cell was making! Since we want to look at all of it, we generate a depth score for every position in the genome. We can visualize that and see huge peaks perfectly lined up with coding sections and it's super cool. 
+
+I jumped onto the UCSC Genome browser and simulated some RNA seq data results.
+
+![](http://i.imgur.com/LnRzXE8.png)
+
+There is a lot going on here but I think you guys are ready. We can actually see three different tracks here. On the top can see something like this:
+
+````
+KMC67a72:       | 300        | 400     | 500 ......................
+````
+This track is our fasta track. We are zoomed out pretty far, so instead of being shown the sequence of bases, UCSC just shows us the number or position that we are at. JBrowse and others do similar things, so we probably need to deicide how we want to do it. But anyways that is our fasta track. It is important to have but doesn't really do anything intersting.
+
+The next track is that big black block. That is our simulated RNA seq data, in wig format. Lets talk about the file format first. This one is basically a UCSC defined format, and not necessarily something we need to support or be as strict about. This is one of the real pain in ass points.
+
+````
+# example.wig
+track type=wiggle_0 name="Example Wig - Ebola" description="Some simualted rna seq data in wig format"
+fixedStep  chrom=KM034562v1  start=1000  step=1
+1
+15
+100
+.......
+````
+Starting from the top we have the header. As usual this area defines some information about the file as a whole. I have presented a very simple example, but there are a bunch of other different options you can include here. Please don't even read these. These are the problem.
+- autoScale         <on|off>                             # default is on
+- alwaysZero        <on|off>                             # default is off
+- gridDefault       <on|off>                             # default is off
+- maxHeightPixels   <max:default:min>                    # default is 128:128:11
+- graphType         <bar|points>                         # default is bar
+- viewLimits        <lower:upper>                        # default is range found in data
+- viewLimitsMax     <lower:upper>                        # suggested bounds of viewLimits, but not enforced
+- yLineMark         <real-value>                         # default is 0.0
+- yLineOnOff        <on|off>                             # default is off
+- windowingFunction <mean+whiskers|maximum|mean|minimum> # default is maximum, mean+whiskers is recommended
+- smoothingWindow   <off|[2-16]>                         # default is off
+- transformFunc     <NONE|LOG>                           # default is NONE
+
+The second line defines the format of the actual data. We have two options here, fixed step and variable step. With fixed step you specify a starting position and a step size. What follows this is a list of numbers. As you might guess, those numbers represent the height of the peak at that position! So starting at 1000, with a step size of one, we are specifying the depths of position 1000,1001,1002,1003.... We are not limited to step size of 1. If we chose ten, we would then be saying that the height of the peak from 1000 to 1009 is 1. Variable step is a bit more complex.
+````
+variableStep chrom=KM034562v1 span=150
+1000 10.0
+1300 12.5
+````
+We now have two number per line. The first is the starting position, and the second is the height (*sometimes just refereed to as score*). Combine those two with the span that we set, we can see that we are specifying that position 1000 to 1149 has a height of 10. Each wig file only gets one header line (name description etc) but you can specify multiple different step blocks.
+
+Our final track is that blue block that is labelled NP. This track is an annotation track. There are multiple different formats for these kinds of files, and they can be a pain in the butt as well. The goal of these tracks is to document interesting sections of the genome. In this case the blue block represents a gene. The thinner sections are the signalling parts (*remember up above*) and the thicker part is the coding section. This kinds of files are in a similar category with the fasta files. Important for reference, but not necessarily interesting.
+
+To tie all of this together, we have our reference track, and our gene annotation track (which depends on the reference) all set up. We then overlay our wig track with our RNA seq wig data. We see a huge peak in the coding section of that gene. We now know that our sample that we did RNA seq on was actively producing that protein. This is huge!
+
+## ChIP Seq
+This is a bonus section. The point of this is to show another awesome way that DNA sequencing results can be used to tell us really interesting things! I need to briefly talk about immunology first. Your body produces trillions of antibodies. Antibodies are special proteins that bind to things. That might sound simple, but the cool part is that they show specific binding. Your body is able to produce an antibody that specifically binds to any know matter on this earth (*more or less*). Biologists have really taken advantage of this, and have developed many ways to use antibodies as tools. The basic idea is that you have a vial full of millions of different proteins. You want to know if any protein X is in said vial. You also have an antibody that you know specifically binds to protein X. You also know that if this binding happens in a vial, the antibody+protein X **separates** out of the rest of the stuff. Think back to general chemistry and precipitation. This is basically the same thing.
+
+So we have this cool way of separating out specific proteins from a bunch of other junk. The final necessary point is: many really interesting proteins can attach to DNA. Many of them attach at specific and relevant points in the genome. We want to know where these proteins bind, and what about the DNA at those points makes the binding happen. So we break out our antibody, and separate out our protein. But remeber, the protein is bound to DNA now, so we get DNA (*we break up the DNA into tiny pieces so this works well*).
+
