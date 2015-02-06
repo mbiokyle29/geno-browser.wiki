@@ -1,0 +1,101 @@
+# Bioinformatics and Biology crash course
+I will try to keep this as brief and effective as possible. My plan is to outline some of the fundamental biology and genetics that are relevant, and then build the bioinformatics on top of that (probably through a tour of different types of data that we will likely encounter along the way). I am aiming for an introductory biology class level here. If I under/over shoot anyone’s level of knowledge understanding please let me know!
+
+## Its all about the code
+**DNA** (or *deoxy-ribonucleic* acid for bonus points) is the basis of all life on this planet, baring a few exceptional cases. The **DNA** of an organism is it's source code, to use a really cheesy example. Every cell in our body has a full-**ish** copy of this source code, which it keeps locked away inside it's nucleus (*Private git repo with controlled access*). The DNA itself is double stranded, with links formed between the two strands. There are only four possible (*except edge cases*) DNA characters, or **bases**. They are:
++ A (*adenine*)
++ T (*thyamine*)
++ G (*guanine*)
++ C (*cytosine*)
+
+A's and T's will form a pair (across the two strands) as will G's and C's. For our purposes A's will never pair with anything else in DNA (*more edge cases!!!*). The nice thing about this rule is that even though DNA has two different strands, we only need to know one to determine the other!
+
+so if we have a sequence like:
+````
+ATCGGGCCC
+# We know that the other side is:
+TAGCCCGGG
+
+# A really bad diagram of how it would look is:
+ATCGGGCCC
+|||||||||
+TAGCCCGGG
+````
+
+The main job of DNA is to store information about the construction of proteins. Proteins are the main functional bodies of a cell, and they are what actually **DO** cellular work. There are proteins that breakdown nutrient molecules into other molecules (think glucose/sugar to **ethanol**), proteins that give the cell structure, there are even proteins that help make or destroy other proteins.
+
+## Amino Acids
+Proteins are chains of 10s to 100s to 1000s of amino acids linked together. There are technically 500ish known amino acids, but us humans only use about 21 of them. There is a direct translation from DNA to amino acids. This is how the DNA stores the protein coding information. The rule is that three DNA bases code for one amino acid. 
+````
+# So if our DNA sequence is:
+ATT TTT TTT CGC
+# We would get 4 amino acids!
+X Y G H # Amino acids have one letter prefixs, dont worry too much we likely wont touch this
+
+````
+I am sure you are all familiar with the term gene, but what a gene really is is a sequence of DNA that 'codes' for a protein. Genes have alot of different parts and pieces that can get kind of complicated, but it is best to generalize the parts as: **signalling** and **coding**. Sections of DNA that contain the sequence of DNA triplets (*codons*) of the protein are **coding** sections. The coding section (*CDS*) is flanked on each side by **signalling** sections. These are big flags that say **HEY THERE IS CODE FOR A PROTEIN HERE** and **OKAY THATS THE END OF THIS PROTEIN**.
+
+So basically:
+DNA(*A,T,C,G*) can be translated, as triplets or codons, into amino acids which are proteins.
+
+But the DNA is locked up inside the nucleus! How could it possibly be used to make all these proteins?!!!
+
+## RNA
+**RNA** (or *ribonucleic acid*) is another molecule that is closely related to DNA in both structure and function. It is single stranded and has the same base concept as DNA. The only difference is that RNA has *Uracil* instead of *Thyamine*. So:
++ A (*adenine*)
++ T (*uracil*)
++ G (*guanine*)
++ C (*cytosine*)
+
+U's and T's are basically the same thing so don't stress it too much!
+
+**RNA** acts as the messenger between DNA and Amino Acids. When a cell wants to make a certain protein, it produces RNA copies of DNA which codes for that protein. It then sends those RNA copies out of the nucleus to the cellular machinery that actually assembles the amino acids. So the RNA acts as the messenger! Unsurprisingly these RNA messages are called **Messenger RNAs**, or **mRNAs** for short. There are other kinds of RNAs that we wont worry about.
+
+So to sum it up:
+DNA ---> RNA ---> Amino Acids
+````
+ACT TTT GTG CGC ---> ACU UUU GUG CGC ---> X G H P
+````
+
+## Now it gets interesting
+This little chain of events is the basis of biology and a bunch of other *-ologies*. It actually has a name!
+**THE CENTRAL DOGMA OF BIOLOGY**
+
+For  along time this was the status quo if you will. No one believed that anything else ever happened. Well as always with biology, more edge cases! 
+Thanks to some really smart scientists, who may or may not have been from the UW, and may or may not have been founding members of the McArdle Lab that may or may not be the place that our customer... yeah you get it.
+Anyway Howard Temin (*take a look at the name of lakeshore path next time your there*) figured out that some viruses actually keep their genome stored as RNA and can convert it back into DNA. So central dogma out, edge cases in. But why do we care? Well you probably dont! But the point of this section is that just about everything in biology has a counter example, but you will see later that this sort of thing really helps us. Also I wanted to point out that UW has a long list of huge accomplishments in this field that we can and should brag about.
+
+## Sequencing
+Sequencing is what ties all of this together in a nice package. It is all fine and good that the cell has this cool code, but if we can't read it we are pretty lost. The point of sequencing is to read the DNA and/or RNA from a cell. We want to get from tiny molecules in the nucleus to a nice big file full of A's T's C's and G's. These days everyone is using Next Generation Sequencing or **NGS**. I suppose it doesn't make sense to call it **Next Generation** with out talking about what the first generation was. The first generation sequencing was usually refereed to as Sanger sequencing. It was a long slow process, but it was able to sequence long stretches of DNA. We usually refer to any piece of sequenced DNA as a **read**. Sanger sequencing has a read length of about 500-800 bases. So when you do sanger sequencing you get 800 bases pairs worth of information. I am not going to go into the biochemical aspects of sanger sequencing (*unless you really want to know*).
+
+Now we have **NGS**. With **NGS** we get much shorter reads, usually 50bp to 100bp in length. That might seem like a downgrade, but the good thing about NGS is that we get tens of thousands of these reads. Sanger only got us one long one! 
+
+## Finally A Computer Is Actually Involved!
+
+We now have in our digital possession 50 thousand some 50bp sequences. All we really know about them is that they came from organism A. We don't know where in the genome these reads came from or anything else about them really. Lucky for us, some other people have already sequenced the entire genome of organism A.
+
+**DIGRESSION**
+    Organism A's reference genome will be stored in a FASTA file. The FASTA file is one of the simplest kinds of bioinformatics files. It has two parts.
+    1 An identifier line
+    2 The actual sequence
+    ````
+     > Organism A Reference Genome
+     AACTACACGACGTTGGGGGGGATCGAC......
+     ````
+ 
+
+ We take all of our reads, the reference genome for organism A, and a nifty program called a short read aligner, and **TADA** we now have aligned reads! The short read aligner took each one of the short reads, and figured out where in the genome that read came from:
+````
+reference: ACATGCATGCATCGAGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGCAGTAGCTAGCATGACTAGCTAGACTACG
+read:                     GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+````
+Now the question is: if we already know the sequence of organism As entire genome, why are we sequencing at all! Sequencing for the sake of sequencing happens a lot less these days, but it does still happen. Mostly because when we say an organisms genome has been sequenced, we basically are saying about 90% of it has been sequenced. There tends to be diminishing returns with sequencing, and some stretches of DNA are difficult to sequence for a number of reasons. The best way to sum it up is to say that if you download the Human Genome Chromosome #1 (or any) from UCSC and pop it open in your favourite text editor, you are going to see a whole bunch of:
+````
+NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNACGATCGACTAGGACNNNNNNNNNNNNNNNNGGGGGGGGGGGGGGG
+````
+The N base is not actually a base, but a made up one that says "We don't know it!". So there are still some people trying to find all the N's, or do other not important to this project things (you can look up de novo assembly, contigs, etc).
+
+One very important piece of information that we can get from just plain old DNA sequencing (*still NGS here*) is **SNPs**. SNPs (or *single nucleotide polymorphisms*) are a fairly common form of DNA mutations. Consider base number 1000 of the human chromosome 1. 99% of people sequenced have a T at that position. But upon sequencing Jim's DNA we find that he has an G (When I say has a T or has an A I mean has an A-T or G-C). Jim has a SNP! Short read aligners are smart enough to detect these, and other forms of mutations in the DNA. So we can sequence DNA using NGS techniques, and from that we can detect mutations! Mutations lead to new and exciting things and are the basis of evolution! So yes we want to know!
+
+**As a rather large digression**
+     SNPs represent our first example of something we might want to **VISUALIZE**! 
