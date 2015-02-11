@@ -9,5 +9,5 @@
         * MVP: (KYLE HERE) Be able to linearize the genome annotations
         * (gtf follower) When you scroll up take the main annotation with you
 * User stories
-        * Be able to highlight every ATG/ORF (open reading frame)
-        * Be able to pull genome and highlight the DNA sequence 
+     * Be able to highlight every ATG/ORF (open reading frame)
+     * Be able to pull genome and highlight the DNA sequence 
