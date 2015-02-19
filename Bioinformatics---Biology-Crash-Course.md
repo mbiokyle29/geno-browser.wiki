@@ -43,7 +43,7 @@ But the DNA is locked up inside the nucleus! How could it possibly be used to ma
 ## RNA
 **RNA** (or *ribonucleic acid*) is another molecule that is closely related to DNA in both structure and function. It is single stranded and has the same base concept as DNA. The only difference is that RNA has *Uracil* instead of *Thyamine*. So:
 + A (*adenine*)
-+ T (*uracil*)
++ U (*uracil*)
 + G (*guanine*)
 + C (*cytosine*)
 
