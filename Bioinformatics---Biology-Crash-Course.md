@@ -220,3 +220,16 @@ Pretty ugly huh... Well let's just try and get a sense of what is going on. As u
 The last lines are the actual alignments. There is one line per read and lines consist of **TAB** separated fields. A lot of bioinformatics files are **TAB** separated, which is something to consider on the whole tabs and spaces debate. Regardless of your opinions, many formats and programs in bioinformatics view tabs as a thing, and will likely break if they encounter a bunch of spaces instead of an actual *\t* character. We see some stuff here that we should remember like the sequence and the quality scores. The first field will often have a goofy name in it, which is the name of the sequencing machine that was used along with info about the sequencing of this specific read. There is a whole lot of other confusing stuff on here but I would say don't worry too much about it.
 
 That is about all that I have at this point. Please add comments,questions etc! I am happy to add more and make changes.
+
+## Code Examples
+````perl
+# Convert a sam alignment file into a multi fasta file
+foreach my $line (grep(!/^@/, @lines))
+{
+	my @sam_fields = split("\t", $line);
+	my $sam_seq = $sam_fields[9];
+	my $outstring = ">fa conversion from $sam_file";
+	$outstring .= $sam_seq."\n";
+	append_file($output, $outstring);
+````
+}
